@@ -486,6 +486,77 @@ $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 
 		<?php endif; ?>
 	<?php endif; ?>
 
+	<!-- 9. B2B / Corporate Partnership Showcase -->
+	<?php
+	$b2b_lang = function_exists( 'gv2_current_lang' ) ? gv2_current_lang() : 'hy';
+	$b2b_url  = 'hy' === $b2b_lang ? home_url( '/corporate-clients/' ) : home_url( '/' . $b2b_lang . '/corporate-clients/' );
+	$b2b_copy = array(
+		'hy' => array(
+			'eyebrow' => 'B2B · HoReCa · Անհատական արտադրություն',
+			'title'   => 'Կիսաֆաբրիկատներ և անհատական արտադրություն՝ ձեր բիզնեսի համար',
+			'desc'    => 'Համագործակցում ենք ռեստորանների, սրճարանների, ճաշարանների, հյուրանոցների և catering ծառայությունների հետ՝ առաջարկելով կայուն որակ և անհատական պայմաններ։',
+			'cta'     => 'Դառնալ գործընկեր',
+			'cards'   => array(
+				array( 'title' => 'Ռեստորաններ և սրճարաններ', 'sub' => 'Պատրաստի կիսաֆաբրիկատներ մենյուի համար' ),
+				array( 'title' => 'Անհատական արտադրություն', 'sub' => 'Բաղադրատոմս, քաշ և փաթեթավորում՝ պատվերով' ),
+				array( 'title' => 'Ճաշարաններ և հյուրանոցներ', 'sub' => 'Կայուն որակ մեծ ու պարբերական պատվերների համար' ),
+				array( 'title' => 'Անհատական պայմաններ', 'sub' => 'Ճկուն գնային առաջարկ և համագործակցություն' ),
+			),
+		),
+		'ru' => array(
+			'eyebrow' => 'B2B · HoReCa · Индивидуальное производство',
+			'title'   => 'Полуфабрикаты и индивидуальное производство для вашего бизнеса',
+			'desc'    => 'Сотрудничаем с ресторанами, кафе, столовыми, отелями и кейтерингом — стабильное качество и гибкие условия.',
+			'cta'     => 'Стать партнёром',
+			'cards'   => array(
+				array( 'title' => 'Рестораны и кафе', 'sub' => 'Готовые полуфабрикаты для вашего меню' ),
+				array( 'title' => 'Спецпроизводство', 'sub' => 'Рецептура, вес и фасовка под ваш запрос' ),
+				array( 'title' => 'Столовые и отели', 'sub' => 'Стабильные поставки для крупных заказов' ),
+				array( 'title' => 'Гибкие условия', 'sub' => 'Индивидуальные цены и график поставок' ),
+			),
+		),
+		'en' => array(
+			'eyebrow' => 'B2B · HoReCa · Custom Production',
+			'title'   => 'Semi-Finished Products & Custom Food Production for Your Business',
+			'desc'    => 'We partner with restaurants, cafes, canteens, hotels, and catering services, offering consistent quality and tailored terms.',
+			'cta'     => 'Become a Partner',
+			'cards'   => array(
+				array( 'title' => 'Restaurants & Cafes', 'sub' => 'Ready-to-cook items for your menu' ),
+				array( 'title' => 'Custom Production', 'sub' => 'Custom recipes, weight, and packaging' ),
+				array( 'title' => 'Canteens & Hotels', 'sub' => 'Reliable supply for large recurring orders' ),
+				array( 'title' => 'Tailored Terms', 'sub' => 'Individual pricing and delivery schedule' ),
+			),
+		),
+	);
+	$b2b      = $b2b_copy[ $b2b_lang ] ?? $b2b_copy['hy'];
+	?>
+	<section class="gv2-section gv2-container" aria-labelledby="gv2-home-b2b-heading">
+		<div class="gv2-home-b2b">
+			<div class="gv2-home-b2b__copy">
+				<span class="gv2-home-b2b__eyebrow"><?php echo esc_html( $b2b['eyebrow'] ); ?></span>
+				<h2 id="gv2-home-b2b-heading"><?php echo esc_html( $b2b['title'] ); ?></h2>
+				<p><?php echo esc_html( $b2b['desc'] ); ?></p>
+				<div class="gv2-home-b2b__actions">
+					<a href="<?php echo esc_url( $b2b_url ); ?>" class="gv2-btn gv2-btn--primary gv2-btn--lg">
+						<?php echo esc_html( $b2b['cta'] ); ?> &rarr;
+					</a>
+					<a href="tel:+37455600655" class="gv2-btn gv2-btn--glass gv2-btn--lg">
+						055 60 06 55
+					</a>
+				</div>
+			</div>
+
+			<div class="gv2-home-b2b__grid">
+				<?php foreach ( $b2b['cards'] as $card ) : ?>
+					<a href="<?php echo esc_url( $b2b_url ); ?>" class="gv2-home-b2b__tile">
+						<strong><?php echo esc_html( $card['title'] ); ?></strong>
+						<span><?php echo esc_html( $card['sub'] ); ?></span>
+					</a>
+				<?php endforeach; ?>
+			</div>
+		</div>
+	</section>
+
 </main>
 
 <?php
