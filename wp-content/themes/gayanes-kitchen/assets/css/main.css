@@ -9147,6 +9147,139 @@ form.woocommerce-checkout {
 	}
 }
 
+/* ==========================================================================
+   New Year Festive Banner & Subtle Holiday Details
+   ========================================================================== */
+
+.gv2-announcement--festive {
+	background: linear-gradient(90deg, #274030 0%, #304B39 50%, #4A3326 100%);
+	border-bottom: 1px solid rgba(231, 184, 155, 0.25);
+}
+
+.gv2-announcement--festive .gv2-container {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+}
+
+.gv2-ny-flake-inline {
+	color: #E7B89B;
+	flex: 0 0 auto;
+}
+
+.gv2-logo-link {
+	position: relative;
+}
+
+.gv2-ny-logo-sparkle {
+	position: absolute;
+	top: -2px;
+	right: -10px;
+	font-size: 12px;
+	line-height: 1;
+	color: #C78A5B;
+	pointer-events: none;
+}
+
+.gv2-ny-banner-wrap {
+	padding: 16px 0 8px;
+}
+
+.gv2-ny-banner {
+	position: relative;
+	overflow: hidden;
+	background: url('../images/ny-banner-bg.jpg') center / cover no-repeat;
+	color: #FFFFFF;
+	border-radius: var(--gv2-radius-lg);
+	aspect-ratio: 1 / 1;
+	min-height: 0;
+	padding: 28px 18px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	text-align: center;
+	box-shadow: 0 20px 48px rgba(16, 42, 29, 0.28);
+}
+
+.gv2-ny-banner__content {
+	position: relative;
+	z-index: 2;
+	max-width: 580px;
+	margin-top: 8px;
+	text-align: center;
+}
+
+.gv2-ny-banner__title {
+	font-family: var(--gv2-font-serif);
+	font-size: clamp(20px, 4.6vw, 40px);
+	line-height: 1.22;
+	letter-spacing: 0.04em;
+	color: #FFFFFF;
+	margin: 0;
+	text-shadow: 0 2px 14px rgba(10, 30, 20, 0.45);
+}
+
+.gv2-ny-divider {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 14px;
+	margin: 12px auto;
+	max-width: 240px;
+	color: #FFFFFF;
+}
+
+.gv2-ny-divider span {
+	flex: 1 1 auto;
+	height: 1px;
+	background: rgba(255, 255, 255, 0.72);
+}
+
+.gv2-ny-banner__desc {
+	color: rgba(255, 255, 255, 0.92);
+	font-size: 12.5px;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	margin: 0 auto 16px;
+	text-shadow: 0 1px 10px rgba(10, 30, 20, 0.4);
+}
+
+.gv2-ny-banner__cta {
+	background: #FFFFFF;
+	color: #184730;
+	box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+}
+
+.gv2-ny-banner__cta:hover {
+	background: var(--gv2-bg);
+	color: #103221;
+}
+
+@media (min-width: 900px) {
+	.gv2-ny-banner {
+		aspect-ratio: auto;
+		min-height: calc(100svh - 124px);
+		padding: 64px 48px;
+	}
+
+	.gv2-ny-banner__content {
+		margin-top: clamp(12px, 4vh, 42px);
+	}
+
+	.gv2-ny-divider {
+		margin: 16px auto;
+		max-width: 280px;
+	}
+
+	.gv2-ny-banner__desc {
+		font-size: 13.5px;
+		margin: 0 auto 22px;
+	}
+}
+
 @media (min-width: 960px) {
 
 	.gv2-b2b-grid-3,

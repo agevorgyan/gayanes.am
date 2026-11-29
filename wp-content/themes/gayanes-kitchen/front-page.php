@@ -24,6 +24,50 @@ $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 
 
 <main id="primary" class="gv2-main">
 
+	<!-- 0. New Year Festive Banner -->
+	<?php if ( function_exists( 'gv2_is_new_year_enabled' ) && gv2_is_new_year_enabled() ) : ?>
+		<?php
+		$ny_lang = function_exists( 'gv2_current_lang' ) ? gv2_current_lang() : 'hy';
+		$ny_copy = array(
+			'hy' => array(
+				'badge' => 'Գայանեի Խոհանոց · Ամանոր',
+				'title' => 'Ամանորյա պատվերներն արդեն ընդունվում են',
+				'desc'  => 'Տոնական սեղանի տնական ուտեստներ և կիսաֆաբրիկատներ՝ պատրաստված սիրով ու բնական բաղադրիչներից։',
+				'cta'   => 'Զանգահարել',
+			),
+			'ru' => array(
+				'badge' => 'Gayane’s Kitchen · Новый год',
+				'title' => 'Новогодние заказы уже принимаются',
+				'desc'  => 'Домашние праздничные блюда и полуфабрикаты из натуральных продуктов к вашему столу.',
+				'cta'   => 'Позвонить',
+			),
+			'en' => array(
+				'badge' => 'Gayane’s Kitchen · New Year',
+				'title' => 'New Year Orders Are Now Open',
+				'desc'  => 'Homemade festive dishes and semi-finished delicacies crafted from 100% natural ingredients.',
+				'cta'   => 'Call Now',
+			),
+		);
+		$ny      = $ny_copy[ $ny_lang ] ?? $ny_copy['hy'];
+		?>
+		<section class="gv2-ny-banner-wrap gv2-container" aria-labelledby="gv2-ny-banner-heading">
+			<div class="gv2-ny-banner">
+				<div class="gv2-ny-banner__content">
+					<h2 class="gv2-ny-banner__title" id="gv2-ny-banner-heading"><?php echo esc_html( $ny['title'] ); ?></h2>
+					<div class="gv2-ny-divider" aria-hidden="true">
+						<span></span>
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07M9 4l3 3 3-3M9 20l3-3 3 3M4 9l3 3-3 3M20 9l-3 3 3 3"/></svg>
+						<span></span>
+					</div>
+					<p class="gv2-ny-banner__desc"><?php echo esc_html( $ny['badge'] ); ?></p>
+					<a href="tel:+37455600655" class="gv2-btn gv2-btn--lg gv2-ny-banner__cta">
+						<?php echo esc_html( $ny['cta'] ); ?>
+					</a>
+				</div>
+			</div>
+		</section>
+	<?php endif; ?>
+
 	<!-- 1. Editorial Hero -->
 	<section class="gv2-hero">
 		<div class="gv2-container gv2-hero__grid">

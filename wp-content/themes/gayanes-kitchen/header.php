@@ -21,8 +21,12 @@ $shop_url   = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink
 
 <a class="gv2-skip-link" href="#primary"><?php echo esc_html( gv2_t( 'Skip to content' ) ); ?></a>
 
-<div class="gv2-announcement">
+<?php $gv2_ny = function_exists( 'gv2_is_new_year_enabled' ) && gv2_is_new_year_enabled(); ?>
+<div class="gv2-announcement<?php echo $gv2_ny ? ' gv2-announcement--festive' : ''; ?>">
 	<div class="gv2-container">
+		<?php if ( $gv2_ny ) : ?>
+			<svg class="gv2-ny-flake-inline" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>
+		<?php endif; ?>
 		<span><?php echo esc_html( function_exists( 'gv2_get_free_delivery_banner_text' ) ? gv2_get_free_delivery_banner_text() : gv2_t( 'Free delivery in Yerevan on orders over 15,000 AMD' ) ); ?></span>
 	</div>
 </div>
@@ -45,6 +49,9 @@ $shop_url   = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink
 		<div class="gv2-header__brand">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="gv2-logo-link" rel="home" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
 				<img src="<?php echo esc_url( GV2_URI . '/assets/images/logo-dark.png' ); ?>" class="gv2-logo-img" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" width="160" height="44" />
+				<?php if ( $gv2_ny ) : ?>
+					<span class="gv2-ny-logo-sparkle" aria-hidden="true">✦</span>
+				<?php endif; ?>
 			</a>
 		</div>
 

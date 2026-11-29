@@ -33,6 +33,13 @@ add_action(
 );
 
 /**
+ * Check whether New Year festive mode is enabled (default ON, toggleable in Gayane's Settings).
+ */
+function gv2_is_new_year_enabled(): bool {
+	return '1' === (string) get_theme_mod( 'gv2_ny_enabled', '1' );
+}
+
+/**
  * Render the Site Settings page in WP Admin.
  */
 function gv2_render_site_settings_page(): void {
@@ -46,6 +53,9 @@ function gv2_render_site_settings_page(): void {
 		set_theme_mod( 'gv2_home_hero_image_id', absint( $_POST['gv2_home_hero_image_id'] ?? 0 ) );
 		set_theme_mod( 'gv2_about_hero_image_id', absint( $_POST['gv2_about_hero_image_id'] ?? 0 ) );
 		set_theme_mod( 'gv2_about_story_image_id', absint( $_POST['gv2_about_story_image_id'] ?? 0 ) );
+		set_theme_mod( 'gv2_ny_enabled', ! empty( $_POST['gv2_ny_enabled'] ) ? '1' : '0' );
+		set_theme_mod( 'gv2_ny_image_id', absint( $_POST['gv2_ny_image_id'] ?? 0 ) );
+		set_theme_mod( 'gv2_ny_cta_url', esc_url_raw( trim( (string) wp_unslash( $_POST['gv2_ny_cta_url'] ?? '' ) ) ) );
 		set_theme_mod( 'gv2_turnstile_site_key', trim( sanitize_text_field( (string) wp_unslash( $_POST['gv2_turnstile_site_key'] ?? '' ) ) ) );
 		set_theme_mod( 'gv2_turnstile_secret_key', trim( sanitize_text_field( (string) wp_unslash( $_POST['gv2_turnstile_secret_key'] ?? '' ) ) ) );
 		$saved = true;
@@ -55,6 +65,9 @@ function gv2_render_site_settings_page(): void {
 	$home_hero_id       = absint( get_theme_mod( 'gv2_home_hero_image_id', 0 ) );
 	$about_hero_id      = absint( get_theme_mod( 'gv2_about_hero_image_id', 0 ) );
 	$about_story_id     = absint( get_theme_mod( 'gv2_about_story_image_id', 0 ) );
+	$ny_enabled         = gv2_is_new_year_enabled();
+	$ny_image_id        = absint( get_theme_mod( 'gv2_ny_image_id', 0 ) );
+	$ny_cta_url         = (string) get_theme_mod( 'gv2_ny_cta_url', '' );
 	$turnstile_site_key = (string) get_theme_mod( 'gv2_turnstile_site_key', '' );
 	$turnstile_secret   = (string) get_theme_mod( 'gv2_turnstile_secret_key', '' );
 	$turnstile_active   = function_exists( 'gv2_is_turnstile_enabled' ) && gv2_is_turnstile_enabled();
@@ -92,6 +105,7 @@ function gv2_render_site_settings_page(): void {
 					'gv2_home_hero_image_id'   => array( 'title' => 'Գլխավոր էջի նկար (Hero Image)', 'val' => $home_hero_id ),
 					'gv2_about_hero_image_id'  => array( 'title' => 'Մեր մասին էջի գլխավոր նկար', 'val' => $about_hero_id ),
 					'gv2_about_story_image_id' => array( 'title' => 'Մեր մասին էջի երկրորդական նկար', 'val' => $about_story_id ),
+					'gv2_ny_image_id'          => array( 'title' => 'Ամանորյա բանների նկար', 'val' => $ny_image_id ),
 				);
 				foreach ( $image_fields as $field_id => $meta ) :
 					$preview_url = $meta['val'] > 0 ? wp_get_attachment_image_url( $meta['val'], 'medium' ) : '';
@@ -110,6 +124,24 @@ function gv2_render_site_settings_page(): void {
 						</td>
 					</tr>
 				<?php endforeach; ?>
+
+				<tr>
+					<th scope="row">Ամանորյա ռեժիմ (New Year Banner)</th>
+					<td>
+						<label>
+							<input type="checkbox" name="gv2_ny_enabled" value="1" <?php checked( $ny_enabled ); ?> />
+							Միացնել ամանորյա բաններն ու տոնական դետալները գլխավոր էջում
+						</label>
+						<p class="description">Տոներից հետո պարզապես հանեք նշումը՝ ամանորյա ձևավորումը մեկ սեղմումով անջատելու համար։</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="gv2_ny_cta_url">Ամանորյա բանների հղում (URL)</label></th>
+					<td>
+						<input type="url" name="gv2_ny_cta_url" id="gv2_ny_cta_url" class="regular-text" value="<?php echo esc_attr( $ny_cta_url ); ?>" placeholder="<?php echo esc_attr( home_url( '/shop/' ) ); ?>" />
+						<p class="description">Դատարկ թողնելու դեպքում կտանի դեպի խանութի գլխավոր էջ։</p>
+					</td>
+				</tr>
 
 				<tr>
 					<th scope="row">Cloudflare Turnstile (CAPTCHA)</th>
