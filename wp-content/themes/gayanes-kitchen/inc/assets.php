@@ -22,42 +22,20 @@ function gv2_output_resource_hints(): void {
 		echo '<link rel="preload" as="font" type="font/otf" href="' . esc_url( $font_base . 'GAAGayane-Bold.otf' ) . '" crossorigin />' . "\n";
 	}
 
-	if ( is_front_page() && function_exists( 'wc_get_product' ) ) {
-		$hero_img_id = absint( get_theme_mod( 'gv2_home_hero_image_id', 0 ) );
-		if ( $hero_img_id > 0 ) {
-			$src    = wp_get_attachment_image_url( $hero_img_id, 'large' );
-			$srcset = wp_get_attachment_image_srcset( $hero_img_id, 'large' );
-			if ( $src ) {
-				$preload = '<link rel="preload" as="image" href="' . esc_url( $src ) . '" fetchpriority="high"';
-				if ( $srcset ) {
-					$preload .= ' imagesrcset="' . esc_attr( $srcset ) . '" imagesizes="(max-width: 767px) 340px, 440px"';
-				}
-				$preload .= ' />' . "\n";
-				echo $preload; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			}
-		} else {
-			$deal_id = absint( get_theme_mod( 'gv2_daily_deal_product_id', 0 ) );
-			if ( $deal_id > 0 && function_exists( 'pll_get_post' ) ) {
-				$tr = (int) pll_get_post( $deal_id );
-				if ( $tr > 0 ) {
-					$deal_id = $tr;
-				}
-			}
-			$deal_product = $deal_id > 0 ? wc_get_product( $deal_id ) : null;
-			if ( ! $deal_product instanceof WC_Product && function_exists( 'wc_get_product_ids_on_sale' ) ) {
-				$sale_ids = wc_get_product_ids_on_sale();
-				if ( ! empty( $sale_ids ) ) {
-					$deal_product = wc_get_product( (int) reset( $sale_ids ) );
-				}
-			}
-			if ( $deal_product instanceof WC_Product && $deal_product->get_image_id() ) {
-				$deal_img_id = (int) $deal_product->get_image_id();
-				$src         = wp_get_attachment_image_url( $deal_img_id, 'gv2-product-portrait' );
-				$srcset      = wp_get_attachment_image_srcset( $deal_img_id, 'gv2-product-portrait' );
+	if ( is_front_page() ) {
+		if ( function_exists( 'gv2_is_new_year_enabled' ) && gv2_is_new_year_enabled() ) {
+			$ny_mobile = GV2_URI . '/assets/images/ny-banner-bg-mobile.webp';
+			$ny_desk   = GV2_URI . '/assets/images/ny-banner-bg.webp';
+			echo '<link rel="preload" as="image" type="image/webp" href="' . esc_url( $ny_desk ) . '" imagesrcset="' . esc_attr( $ny_mobile . ' 640w, ' . $ny_desk . ' 1200w' ) . '" imagesizes="(max-width: 767px) 100vw, 1200px" fetchpriority="high" />' . "\n";
+		} elseif ( function_exists( 'wc_get_product' ) ) {
+			$hero_img_id = absint( get_theme_mod( 'gv2_home_hero_image_id', 0 ) );
+			if ( $hero_img_id > 0 ) {
+				$src    = wp_get_attachment_image_url( $hero_img_id, 'large' );
+				$srcset = wp_get_attachment_image_srcset( $hero_img_id, 'large' );
 				if ( $src ) {
 					$preload = '<link rel="preload" as="image" href="' . esc_url( $src ) . '" fetchpriority="high"';
 					if ( $srcset ) {
-						$preload .= ' imagesrcset="' . esc_attr( $srcset ) . '" imagesizes="(max-width: 767px) 92vw, 380px"';
+						$preload .= ' imagesrcset="' . esc_attr( $srcset ) . '" imagesizes="(max-width: 767px) 340px, 440px"';
 					}
 					$preload .= ' />' . "\n";
 					echo $preload; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -81,7 +59,7 @@ function gv2_output_critical_css(): void {
 	@font-face{font-family:'GAA Gayane';src:url('<?php echo $font_base; ?>GAA_Gayane_Reg.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0020-058E,U+0590-FFFF}
 	@font-face{font-family:'GAA Gayane';src:url('<?php echo $font_base; ?>GAAGayane-SemiBold.otf') format('opentype');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0020-058E,U+0590-FFFF}
 	@font-face{font-family:'GAA Gayane';src:url('<?php echo $font_base; ?>GAAGayane-Bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0020-058E,U+0590-FFFF}
-	:root{--gv2-bg:#F7F6F1;--gv2-surface:#FFFFFF;--gv2-glass:rgba(255,255,255,0.82);--gv2-glass-border:rgba(255,255,255,0.65);--gv2-text:#242923;--gv2-muted:#5C625A;--gv2-primary:#304B39;--gv2-primary-hover:#223729;--gv2-terracotta:#A35030;--gv2-sand:#EAE6DC;--gv2-border:rgba(36,41,35,0.09);--gv2-radius:22px;--gv2-radius-pill:999px;--gv2-spring:cubic-bezier(0.22,1,0.36,1);--gv2-font-serif:'GAA Gayane','Cormorant Garamond',Georgia,serif;--gv2-font-sans:'GAA Gayane','Inter','Noto Sans Armenian',-apple-system,BlinkMacSystemFont,sans-serif;--gv2-container:1240px}
+	:root{--gv2-bg:#F7F6F1;--gv2-surface:#FFFFFF;--gv2-glass:rgba(255,255,255,0.82);--gv2-glass-border:rgba(255,255,255,0.65);--gv2-text:#242923;--gv2-muted:#5C625A;--gv2-primary:#304B39;--gv2-primary-hover:#223729;--gv2-terracotta:#964627;--gv2-sand:#EAE6DC;--gv2-border:rgba(36,41,35,0.09);--gv2-radius:22px;--gv2-radius-lg:28px;--gv2-radius-pill:999px;--gv2-spring:cubic-bezier(0.22,1,0.36,1);--gv2-font-serif:'GAA Gayane','Cormorant Garamond',Georgia,serif;--gv2-font-sans:'GAA Gayane','Inter','Noto Sans Armenian',-apple-system,BlinkMacSystemFont,sans-serif;--gv2-container:1240px}
 	html[lang^="ru"]{--gv2-font-serif:'Cormorant Garamond',Georgia,serif;--gv2-font-sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif}
 	*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 	[hidden],.is-hidden{display:none!important}
@@ -95,7 +73,8 @@ function gv2_output_critical_css(): void {
 	.gv2-header__inner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;height:66px}
 	.gv2-header__brand{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center}
 	.gv2-logo-img{height:44px!important;max-height:44px!important;width:auto!important;object-fit:contain}
-	.gv2-nav,.gv2-search-toggle,.gv2-header__lang-desktop,.gv2-header__account,.gv2-cart-pill__label{display:none}
+	.gv2-nav,.gv2-search-toggle,.gv2-header__lang-desktop,.gv2-header__account{display:none}
+	.gv2-cart-pill__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 	.gv2-header__actions{display:flex;align-items:center;gap:8px}
 	.gv2-glass-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--gv2-border);background:var(--gv2-glass);color:var(--gv2-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 	.gv2-cart-pill{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:var(--gv2-radius-pill);border:0;background:var(--gv2-primary);color:#fff;font-weight:600;font-size:13px;cursor:pointer}
@@ -115,7 +94,16 @@ function gv2_output_critical_css(): void {
 	.gv2-btn--glass{background:var(--gv2-glass);border-color:var(--gv2-glass-border);color:var(--gv2-text)}
 	.gv2-trust-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 	.gv2-trust-pill{font-size:12px;font-weight:500;padding:6px 12px;border-radius:var(--gv2-radius-pill);background:var(--gv2-glass);border:1px solid var(--gv2-glass-border);color:var(--gv2-text)}
-	@media(min-width:900px){.gv2-tabbar,.gv2-header__menu-btn{display:none}.gv2-nav{display:block}.gv2-nav__list{list-style:none;margin:0;padding:0;display:flex;gap:22px;font-weight:600;font-size:14px}.gv2-header__lang-desktop,.gv2-header__account,.gv2-cart-pill__label{display:inline-flex}.gv2-hero{padding:42px 0 36px}.gv2-hero__grid{grid-template-columns:1.05fr 0.95fr;gap:48px}.gv2-hero__media{order:2}.gv2-hero__content{order:1;text-align:left}.gv2-hero__cta,.gv2-trust-row{justify-content:flex-start}.gv2-hero__arch{max-width:440px;border-radius:220px 220px 28px 28px}}
+	.gv2-ny-banner-wrap{padding:16px 0 8px}
+	.gv2-ny-banner{position:relative;overflow:hidden;background-color:#163d28;color:#fff;border-radius:var(--gv2-radius-lg);aspect-ratio:1/1;min-height:0;padding:28px 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;box-shadow:0 20px 48px rgba(16,42,29,0.28)}
+	.gv2-ny-banner__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+	.gv2-ny-banner__content{position:relative;z-index:2;max-width:580px;margin-top:8px;text-align:center}
+	.gv2-ny-banner__title{font-family:var(--gv2-font-serif);font-size:clamp(20px,4.6vw,40px);line-height:1.22;letter-spacing:0.04em;color:#fff;margin:0;text-shadow:0 2px 14px rgba(10,30,20,0.45)}
+	.gv2-ny-divider{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto;max-width:240px;color:#fff}
+	.gv2-ny-divider span{flex:1 1 auto;height:1px;background:rgba(255,255,255,0.72)}
+	.gv2-ny-banner__desc{color:rgba(255,255,255,0.92);font-size:12.5px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;margin:0 auto 16px;text-shadow:0 1px 10px rgba(10,30,20,0.4)}
+	.gv2-ny-banner__cta{background:#fff;color:#184730;box-shadow:0 10px 26px rgba(0,0,0,0.24)}
+	@media(min-width:900px){.gv2-tabbar,.gv2-header__menu-btn{display:none}.gv2-nav{display:block}.gv2-nav__list{list-style:none;margin:0;padding:0;display:flex;gap:22px;font-weight:600;font-size:14px}.gv2-header__lang-desktop,.gv2-header__account,.gv2-cart-pill__label{display:inline-flex}.gv2-cart-pill__label{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal}.gv2-ny-banner{aspect-ratio:auto;min-height:calc(100svh - 124px);padding:64px 48px}.gv2-ny-banner__content{margin-top:clamp(12px,4vh,42px)}.gv2-hero{padding:42px 0 36px}.gv2-hero__grid{grid-template-columns:1.05fr 0.95fr;gap:48px}.gv2-hero__media{order:2}.gv2-hero__content{order:1;text-align:left}.gv2-hero__cta,.gv2-trust-row{justify-content:flex-start}.gv2-hero__arch{max-width:440px;border-radius:220px 220px 28px 28px}}
 	</style>
 	<?php
 }
@@ -208,7 +196,7 @@ function gv2_async_noncritical_styles( string $html, string $handle ): string {
 		return $html;
 	}
 
-	$async_handles = array( 'gv2-fonts', 'gv2-main' );
+	$async_handles = array( 'gv2-fonts', 'gv2-main', 'joinchat' );
 
 	$is_commerce_flow = ( function_exists( 'is_cart' ) && is_cart() )
 		|| ( function_exists( 'is_checkout' ) && is_checkout() )

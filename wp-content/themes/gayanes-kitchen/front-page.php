@@ -52,6 +52,19 @@ $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 
 		?>
 		<section class="gv2-ny-banner-wrap gv2-container" aria-labelledby="gv2-ny-banner-heading">
 			<div class="gv2-ny-banner">
+				<img
+					class="gv2-ny-banner__bg"
+					src="<?php echo esc_url( GV2_URI . '/assets/images/ny-banner-bg.webp' ); ?>"
+					srcset="<?php echo esc_url( GV2_URI . '/assets/images/ny-banner-bg-mobile.webp' ); ?> 640w, <?php echo esc_url( GV2_URI . '/assets/images/ny-banner-bg.webp' ); ?> 1200w"
+					sizes="(max-width: 767px) 100vw, 1200px"
+					width="1200"
+					height="670"
+					alt=""
+					aria-hidden="true"
+					loading="eager"
+					fetchpriority="high"
+					decoding="async"
+				/>
 				<div class="gv2-ny-banner__content">
 					<h2 class="gv2-ny-banner__title" id="gv2-ny-banner-heading"><?php echo esc_html( $ny['title'] ); ?></h2>
 					<div class="gv2-ny-divider" aria-hidden="true">
@@ -206,14 +219,14 @@ $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 
 								'gv2-product-portrait',
 								false,
 								array(
-									'class'         => 'gv2-card__img',
-									'loading'       => 'eager',
-									'fetchpriority' => 'high',
-									'decoding'      => 'async',
+									'class'    => 'gv2-card__img',
+									'loading'  => 'lazy',
+									'decoding' => 'async',
+									'sizes'    => '(max-width: 767px) 92vw, 380px',
 								)
 							);
 						} else {
-							echo '<img class="gv2-card__img" src="' . esc_url( wc_placeholder_img_src( 'gv2-product-portrait' ) ) . '" alt="' . esc_attr( $deal_product->get_name() ) . '" loading="eager" fetchpriority="high" decoding="async" />';
+							echo '<img class="gv2-card__img" src="' . esc_url( wc_placeholder_img_src( 'gv2-product-portrait' ) ) . '" alt="' . esc_attr( $deal_product->get_name() ) . '" loading="lazy" decoding="async" />';
 						}
 						?>
 						<span class="gv2-deal-badge"><?php echo esc_html( gv2_t( 'Deal of the Day' ) ); ?></span>

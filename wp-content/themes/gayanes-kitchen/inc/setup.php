@@ -47,6 +47,7 @@ function gv2_theme_setup(): void {
 
 	// Dedicated 2:3 portrait image size for product cards & single product gallery.
 	add_image_size( 'gv2-product-portrait', 600, 900, true );
+	add_image_size( 'gv2-product-portrait-sm', 320, 480, true );
 	add_image_size( 'gv2-blog-card', 720, 480, true );
 
 	register_nav_menus(

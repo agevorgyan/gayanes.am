@@ -316,6 +316,7 @@ function gv2_render_product_card( WC_Product $product ): void {
 						'class'    => 'gv2-card__img',
 						'loading'  => 'lazy',
 						'decoding' => 'async',
+						'sizes'    => '(max-width: 767px) 46vw, (max-width: 1023px) 30vw, 280px',
 					)
 				);
 			} else {

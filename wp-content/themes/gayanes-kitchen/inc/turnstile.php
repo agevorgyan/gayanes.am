@@ -41,7 +41,7 @@ function gv2_is_turnstile_enabled(): bool {
 }
 
 /**
- * Enqueue Cloudflare Turnstile API script on frontend and wp-login.php.
+ * Enqueue Cloudflare Turnstile API script on wp-login.php.
  */
 function gv2_enqueue_turnstile_script(): void {
 	if ( ! gv2_is_turnstile_enabled() ) {
@@ -75,8 +75,67 @@ window.gv2InitTurnstile = function () {
 JS;
 	wp_add_inline_script( 'cloudflare-turnstile', $inline_init, 'before' );
 }
-add_action( 'wp_enqueue_scripts', 'gv2_enqueue_turnstile_script' );
 add_action( 'login_enqueue_scripts', 'gv2_enqueue_turnstile_script' );
+
+/**
+ * Lazy-load Cloudflare Turnstile API script on frontend only when a .cf-turnstile
+ * widget approaches the viewport or its parent form is interacted with.
+ */
+function gv2_lazy_load_turnstile_frontend(): void {
+	if ( is_admin() || ! gv2_is_turnstile_enabled() ) {
+		return;
+	}
+	?>
+	<script>
+	window.gv2InitTurnstile = function () {
+		if (!window.turnstile || typeof window.turnstile.render !== 'function') return;
+		document.querySelectorAll('.cf-turnstile').forEach(function (el) {
+			if (el.dataset.gv2Rendered === '1' || el.querySelector('iframe')) return;
+			el.dataset.gv2Rendered = '1';
+			try {
+				window.turnstile.render(el);
+			} catch (e) {
+				delete el.dataset.gv2Rendered;
+			}
+		});
+	};
+	(function () {
+		var widgets = document.querySelectorAll('.cf-turnstile');
+		if (!widgets.length) return;
+		var loaded = false;
+		function loadTurnstile() {
+			if (loaded) return;
+			loaded = true;
+			var s = document.createElement('script');
+			s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=gv2InitTurnstile';
+			s.async = true;
+			s.defer = true;
+			document.head.appendChild(s);
+		}
+		if ('IntersectionObserver' in window) {
+			var io = new IntersectionObserver(function (entries) {
+				for (var i = 0; i < entries.length; i++) {
+					if (entries[i].isIntersecting) {
+						io.disconnect();
+						loadTurnstile();
+						break;
+					}
+				}
+			}, { rootMargin: '300px' });
+			widgets.forEach(function (w) { io.observe(w); });
+		}
+		widgets.forEach(function (w) {
+			var form = w.closest('form');
+			if (form) {
+				form.addEventListener('focusin', loadTurnstile, { once: true, passive: true });
+				form.addEventListener('pointerdown', loadTurnstile, { once: true, passive: true });
+			}
+		});
+	})();
+	</script>
+	<?php
+}
+add_action( 'wp_footer', 'gv2_lazy_load_turnstile_frontend', 98 );
 
 /**
  * Add async/defer attributes to Turnstile script tag for older WP compatibility.

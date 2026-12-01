@@ -67,7 +67,7 @@
 	--gv2-muted: #5C625A;
 	--gv2-primary: #304B39;
 	--gv2-primary-hover: #223729;
-	--gv2-terracotta: #A35030;
+	--gv2-terracotta: #964627;
 	--gv2-sand: #EAE6DC;
 	--gv2-border: rgba(36, 41, 35, 0.09);
 	--gv2-danger: #B33A3A;
@@ -364,7 +364,15 @@ img {
 }
 
 .gv2-cart-pill__label {
-	display: none;
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
 }
 
 .gv2-cart-count {
@@ -1532,6 +1540,17 @@ img {
 	.gv2-header__account,
 	.gv2-cart-pill__label {
 		display: inline-flex;
+	}
+
+	.gv2-cart-pill__label {
+		position: static;
+		width: auto;
+		height: auto;
+		padding: 0;
+		margin: 0;
+		overflow: visible;
+		clip: auto;
+		white-space: normal;
 	}
 
 	.gv2-hero {
@@ -9189,7 +9208,7 @@ form.woocommerce-checkout {
 .gv2-ny-banner {
 	position: relative;
 	overflow: hidden;
-	background: url('../images/ny-banner-bg.jpg') center / cover no-repeat;
+	background-color: #163d28;
 	color: #FFFFFF;
 	border-radius: var(--gv2-radius-lg);
 	aspect-ratio: 1 / 1;
@@ -9201,6 +9220,16 @@ form.woocommerce-checkout {
 	justify-content: flex-start;
 	text-align: center;
 	box-shadow: 0 20px 48px rgba(16, 42, 29, 0.28);
+}
+
+.gv2-ny-banner__bg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	z-index: 0;
+	pointer-events: none;
 }
 
 .gv2-ny-banner__content {

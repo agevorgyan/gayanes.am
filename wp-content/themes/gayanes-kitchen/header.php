@@ -116,7 +116,6 @@ $shop_url   = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink
 				type="button"
 				class="gv2-cart-pill"
 				data-gv2-drawer-open="cart"
-				aria-label="<?php echo esc_attr( gv2_t( 'Your Cart' ) ); ?>"
 				aria-controls="gv2-side-cart"
 			>
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
