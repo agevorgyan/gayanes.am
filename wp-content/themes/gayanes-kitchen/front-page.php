@@ -307,27 +307,38 @@ $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 
 		<?php endif; ?>
 	<?php endif; ?>
 
-	<!-- 4. Best Sellers (2:3 Portrait Cards) -->
+	<!-- 4. Full Catalog: Meat Dishes first, then Plant-Based & Vegan -->
 	<?php if ( function_exists( 'wc_get_products' ) ) : ?>
 		<?php
-		$best_sellers = wc_get_products(
+		$all_products   = wc_get_products(
 			array(
 				'status'  => 'publish',
-				'limit'   => 8,
-				'orderby' => 'popularity',
-				'order'   => 'DESC',
+				'limit'   => -1,
+				'orderby' => 'menu_order',
+				'order'   => 'ASC',
 			)
 		);
-		if ( ! empty( $best_sellers ) ) :
+		$meat_products  = array();
+		$plant_products = array();
+
+		foreach ( $all_products as $product ) {
+			if ( function_exists( 'gv2_is_product_vegan' ) && gv2_is_product_vegan( $product ) ) {
+				$plant_products[] = $product;
+			} else {
+				$meat_products[] = $product;
+			}
+		}
+
+		if ( ! empty( $meat_products ) ) :
 			?>
-			<section class="gv2-section gv2-container">
+			<section class="gv2-section gv2-container" id="gv2-meat-dishes" aria-labelledby="gv2-meat-dishes-heading">
 				<div class="gv2-section__head">
-					<h2 class="gv2-section__title"><?php echo esc_html( gv2_t( 'Best Sellers' ) ); ?></h2>
-					<a href="<?php echo esc_url( add_query_arg( 'orderby', 'popularity', $shop_url ) ); ?>" class="gv2-link"><?php echo esc_html( gv2_t( 'View All' ) ); ?> &rarr;</a>
+					<h2 class="gv2-section__title" id="gv2-meat-dishes-heading"><?php echo esc_html( gv2_t( 'Meat Dishes' ) ); ?></h2>
+					<a href="<?php echo esc_url( $shop_url ); ?>" class="gv2-link"><?php echo esc_html( gv2_t( 'View All' ) ); ?> &rarr;</a>
 				</div>
 				<div class="gv2-product-grid">
 					<?php
-					foreach ( $best_sellers as $product ) {
+					foreach ( $meat_products as $product ) {
 						gv2_render_product_card( $product );
 					}
 					?>
@@ -335,26 +346,22 @@ $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 
 			</section>
 		<?php endif; ?>
 
-		<!-- 4. New Arrivals -->
 		<?php
-		$new_arrivals = wc_get_products(
-			array(
-				'status'  => 'publish',
-				'limit'   => 4,
-				'orderby' => 'date',
-				'order'   => 'DESC',
-			)
-		);
-		if ( ! empty( $new_arrivals ) ) :
+		if ( ! empty( $plant_products ) ) :
+			$vegan_cat      = get_term_by( 'slug', 'vegan-pahki', 'product_cat' );
+			$vegan_cat_link = ( $vegan_cat && ! is_wp_error( $vegan_cat ) ) ? get_term_link( $vegan_cat ) : $shop_url;
+			if ( is_wp_error( $vegan_cat_link ) ) {
+				$vegan_cat_link = $shop_url;
+			}
 			?>
-			<section class="gv2-section gv2-container">
+			<section class="gv2-section gv2-container gv2-section--plant" id="gv2-plant-dishes" aria-labelledby="gv2-plant-dishes-heading">
 				<div class="gv2-section__head">
-					<h2 class="gv2-section__title"><?php echo esc_html( gv2_t( 'New Arrivals' ) ); ?></h2>
-					<a href="<?php echo esc_url( add_query_arg( 'orderby', 'date', $shop_url ) ); ?>" class="gv2-link"><?php echo esc_html( gv2_t( 'View All' ) ); ?> &rarr;</a>
+					<h2 class="gv2-section__title" id="gv2-plant-dishes-heading"><?php echo esc_html( gv2_t( 'Plant-Based & Vegan' ) ); ?></h2>
+					<a href="<?php echo esc_url( $vegan_cat_link ); ?>" class="gv2-link"><?php echo esc_html( gv2_t( 'View All' ) ); ?> &rarr;</a>
 				</div>
 				<div class="gv2-product-grid">
 					<?php
-					foreach ( $new_arrivals as $product ) {
+					foreach ( $plant_products as $product ) {
 						gv2_render_product_card( $product );
 					}
 					?>
