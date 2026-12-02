@@ -5257,7 +5257,18 @@ form.woocommerce-checkout {
 	transition: transform 0.18s var(--gv2-spring), background 0.2s ease;
 }
 
+.gv2-mobile-nav__shop-cta:hover,
+.gv2-mobile-nav__shop-cta:focus,
+.gv2-mobile-nav__shop-cta:focus-visible,
+.gv2-mobile-nav__shop-cta:visited,
+.gv2-mobile-nav__shop-cta.is-active {
+	background: var(--gv2-primary-hover);
+	color: #FFFFFF;
+}
+
 .gv2-mobile-nav__shop-cta:active {
+	background: var(--gv2-primary-hover);
+	color: #FFFFFF;
 	transform: scale(0.98);
 }
 
