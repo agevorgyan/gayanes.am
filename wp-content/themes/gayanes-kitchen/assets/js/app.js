@@ -30,13 +30,41 @@
 		}, 2400);
 	}
 
+	let lockedScrollY = null;
+
+	function lockBackgroundScroll() {
+		if (lockedScrollY !== null) return;
+		lockedScrollY = window.scrollY || window.pageYOffset || 0;
+		document.documentElement.style.overflow = 'hidden';
+		document.body.style.overflow = 'hidden';
+		document.body.style.position = 'fixed';
+		document.body.style.top = `-${lockedScrollY}px`;
+		document.body.style.left = '0';
+		document.body.style.right = '0';
+		document.body.style.width = '100%';
+	}
+
+	function unlockBackgroundScroll() {
+		if (lockedScrollY === null) return;
+		const y = lockedScrollY;
+		lockedScrollY = null;
+		document.documentElement.style.overflow = '';
+		document.body.style.overflow = '';
+		document.body.style.position = '';
+		document.body.style.top = '';
+		document.body.style.left = '';
+		document.body.style.right = '';
+		document.body.style.width = '';
+		window.scrollTo(0, y);
+	}
+
 	function openSheet(id) {
 		const sheet = document.getElementById(id);
 		if (!sheet) return;
 		closeAllSheets();
 		if (backdrop) backdrop.hidden = false;
 		sheet.hidden = false;
-		document.body.style.overflow = 'hidden';
+		lockBackgroundScroll();
 	}
 
 	function closeAllSheets() {
@@ -44,7 +72,7 @@
 			s.hidden = true;
 		});
 		if (backdrop) backdrop.hidden = true;
-		document.body.style.overflow = '';
+		unlockBackgroundScroll();
 	}
 
 	async function postAjax(action, params) {
