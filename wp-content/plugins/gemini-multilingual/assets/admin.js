@@ -152,8 +152,14 @@
   $(document).on('click', '.gm-one-click-translate-term', function () {
     const $btn = $(this);
     const $status = $btn.closest('td').find('.gm-term-status');
+    const isListCol = $btn.hasClass('gm-col-flag');
+    const origHtml = $btn.html();
     $btn.prop('disabled', true);
-    $status.removeClass('ok err').text(GM_Admin_Vars.i18n.translating);
+    if (isListCol) {
+      $btn.text('...');
+    } else {
+      $status.removeClass('ok err').text(GM_Admin_Vars.i18n.translating);
+    }
 
     postAjax('gm_translate_term', {
       term_id: $btn.data('term-id'),
@@ -161,12 +167,27 @@
       lang: $btn.data('lang')
     }).done(function (resp) {
       if (resp.success) {
-        $status.addClass('ok').text('✓ Term translated (ID #' + resp.data.target_term_id + ')');
+        if (isListCol) {
+          $btn.removeClass('gm-col-add').addClass('gm-col-done').text(origHtml.replace('+', '✓'));
+        } else {
+          $status.addClass('ok').text('✓ Term translated (ID #' + resp.data.target_term_id + ')');
+        }
       } else {
-        $status.addClass('err').text('✗ ' + resp.data);
+        if (isListCol) {
+          $btn.html(origHtml).prop('disabled', false);
+          alert(resp.data || 'Translation failed');
+        } else {
+          $status.addClass('err').text('✗ ' + resp.data);
+        }
+      }
+    }).fail(function () {
+      if (isListCol) {
+        $btn.html(origHtml);
       }
     }).always(function () {
-      $btn.prop('disabled', false);
+      if (!isListCol) {
+        $btn.prop('disabled', false);
+      }
     });
   });
 
@@ -291,7 +312,9 @@
     for (let i = 0; i < bulkItems.length; i++) {
       const it = bulkItems[i];
       $text.text('Translating ' + (i + 1) + ' / ' + bulkItems.length + ': ' + it.title);
-      const resp = await postAjax('gm_translate_post', { post_id: it.id, lang: lang });
+      const resp = it.kind === 'term'
+        ? await postAjax('gm_translate_term', { term_id: it.id, taxonomy: it.taxonomy, lang: lang })
+        : await postAjax('gm_translate_post', { post_id: it.id, lang: lang });
       const $itemEl = $('#gm-bulk-item-' + it.id + ' .gm-bulk-st');
       if (resp.success) {
         $itemEl.html('<span style="color:#007017;">✓ Done</span>');

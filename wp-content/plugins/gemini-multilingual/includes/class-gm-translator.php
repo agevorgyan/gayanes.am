@@ -400,6 +400,12 @@ class GM_Translator {
 		$parent_id = 0;
 		if ( $source_term->parent > 0 ) {
 			$tr_parent = $this->translations->get_translation( (int) $source_term->parent, $target_lang, 'term' );
+			if ( $tr_parent <= 0 ) {
+				$parent_res = $this->translate_term( (int) $source_term->parent, $taxonomy, $target_lang, false );
+				if ( ! is_wp_error( $parent_res ) ) {
+					$tr_parent = (int) $parent_res;
+				}
+			}
 			if ( $tr_parent > 0 ) {
 				$parent_id = $tr_parent;
 			}

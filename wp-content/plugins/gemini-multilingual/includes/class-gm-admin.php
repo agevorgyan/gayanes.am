@@ -495,14 +495,26 @@ class GM_Admin {
 	private function render_bulk_tab(): void {
 		$langs      = $this->languages->get_languages( true );
 		$post_types = get_post_types( array( 'public' => true ), 'objects' );
+		$settings   = GM_Plugin::get_settings();
+		$tax_slugs  = (array) ( $settings['taxonomies'] ?? array( 'category', 'post_tag', 'product_cat', 'product_tag' ) );
 		?>
 		<div class="gm-card">
-			<h2><?php esc_html_e( 'Bulk One-Click AI Translator (Posts, Pages, WooCommerce Products)', 'gemini-multilingual' ); ?></h2>
+			<h2><?php esc_html_e( 'Bulk One-Click AI Translator (Posts, Pages, WooCommerce Products, Categories & Tags)', 'gemini-multilingual' ); ?></h2>
 			<div class="gm-toolbar">
 				<select id="gm-bulk-post-type">
-					<?php foreach ( $post_types as $pt ) : ?>
-						<option value="<?php echo esc_attr( $pt->name ); ?>"><?php echo esc_html( $pt->labels->name ); ?></option>
-					<?php endforeach; ?>
+					<optgroup label="<?php esc_attr_e( 'Post Types', 'gemini-multilingual' ); ?>">
+						<?php foreach ( $post_types as $pt ) : ?>
+							<option value="<?php echo esc_attr( $pt->name ); ?>"><?php echo esc_html( $pt->labels->name ); ?></option>
+						<?php endforeach; ?>
+					</optgroup>
+					<optgroup label="<?php esc_attr_e( 'Categories & Tags (Taxonomies)', 'gemini-multilingual' ); ?>">
+						<?php foreach ( $tax_slugs as $tax_slug ) : ?>
+							<?php $tax_obj = get_taxonomy( $tax_slug ); ?>
+							<?php if ( $tax_obj ) : ?>
+								<option value="<?php echo esc_attr( 'tax:' . $tax_obj->name ); ?>"><?php echo esc_html( $tax_obj->labels->name ); ?></option>
+							<?php endif; ?>
+						<?php endforeach; ?>
+					</optgroup>
 				</select>
 				<select id="gm-bulk-target-lang">
 					<?php foreach ( $langs as $l ) : ?>
@@ -684,7 +696,49 @@ class GM_Admin {
 		$taxonomies = (array) ( $settings['taxonomies'] ?? array( 'category', 'post_tag', 'product_cat', 'product_tag' ) );
 		foreach ( $taxonomies as $tax ) {
 			add_action( "{$tax}_edit_form_fields", array( $this, 'render_term_edit_fields' ), 10, 2 );
+			add_filter( "manage_edit-{$tax}_columns", array( $this, 'add_lang_column' ) );
+			add_filter( "manage_{$tax}_custom_column", array( $this, 'render_term_lang_column' ), 10, 3 );
 		}
+	}
+
+	/**
+	 * Render Languages (AI) column in taxonomy list tables (Categories, Tags, Product Categories, Product Tags).
+	 */
+	public function render_term_lang_column( string $content, string $column_name, int $term_id ): string {
+		if ( 'gm_languages' !== $column_name ) {
+			return $content;
+		}
+		$screen   = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$taxonomy = ( $screen && ! empty( $screen->taxonomy ) ) ? $screen->taxonomy : '';
+		if ( '' === $taxonomy ) {
+			$term = get_term( $term_id );
+			if ( $term && ! is_wp_error( $term ) ) {
+				$taxonomy = $term->taxonomy;
+			}
+		}
+
+		$langs        = $this->languages->get_languages( true );
+		$term_lang    = $this->translations->get_object_language( $term_id, 'term' ) ?: $this->languages->get_default_slug();
+		$translations = $this->translations->get_translations( $term_id, 'term' );
+
+		$html = '<div class="gm-col-langs">';
+		foreach ( $langs as $l ) {
+			if ( $l['slug'] === $term_lang ) {
+				$html .= '<span class="gm-col-flag gm-col-current" title="' . esc_attr( $l['name'] ) . '">' . esc_html( $l['flag'] ) . '</span>';
+			} elseif ( ! empty( $translations[ $l['slug'] ] ) ) {
+				$edit_url = get_edit_term_link( (int) $translations[ $l['slug'] ], $taxonomy );
+				if ( $edit_url ) {
+					$html .= '<a href="' . esc_url( $edit_url ) . '" class="gm-col-flag gm-col-done" title="' . esc_attr( 'Edit ' . $l['name'] ) . '">' . esc_html( $l['flag'] ) . '✓</a>';
+				} else {
+					$html .= '<span class="gm-col-flag gm-col-done">' . esc_html( $l['flag'] ) . '✓</span>';
+				}
+			} else {
+				$html .= '<button type="button" class="gm-col-flag gm-col-add gm-one-click-translate-term" data-term-id="' . (int) $term_id . '" data-taxonomy="' . esc_attr( $taxonomy ) . '" data-lang="' . esc_attr( $l['slug'] ) . '" title="' . esc_attr( 'AI Translate to ' . $l['name'] ) . '">' . esc_html( $l['flag'] ) . '+</button>';
+			}
+		}
+		$html .= '</div>';
+
+		return $html;
 	}
 
 	public function render_term_edit_fields( WP_Term $term, string $taxonomy ): void {
@@ -833,9 +887,42 @@ class GM_Admin {
 			wp_send_json_error( 'Unauthorized' );
 		}
 
-		$post_type    = sanitize_key( wp_unslash( $_POST['post_type'] ?? 'post' ) );
+		$raw_type     = sanitize_text_field( wp_unslash( $_POST['post_type'] ?? 'post' ) );
 		$target_lang  = sanitize_key( wp_unslash( $_POST['lang'] ?? '' ) );
 		$default_slug = $this->languages->get_default_slug();
+
+		$missing = array();
+
+		if ( str_starts_with( $raw_type, 'tax:' ) ) {
+			$taxonomy = sanitize_key( substr( $raw_type, 4 ) );
+			$terms    = get_terms(
+				array(
+					'taxonomy'   => $taxonomy,
+					'hide_empty' => false,
+					'number'     => 250,
+				)
+			);
+			if ( ! is_wp_error( $terms ) ) {
+				foreach ( $terms as $term ) {
+					$t_lang = $this->translations->get_object_language( (int) $term->term_id, 'term' ) ?: $default_slug;
+					if ( $t_lang !== $default_slug ) {
+						continue;
+					}
+					$tr_id = $this->translations->get_translation( (int) $term->term_id, $target_lang, 'term' );
+					if ( $tr_id <= 0 ) {
+						$missing[] = array(
+							'id'       => (int) $term->term_id,
+							'title'    => $term->name ?: '(No Name #' . $term->term_id . ')',
+							'kind'     => 'term',
+							'taxonomy' => $taxonomy,
+						);
+					}
+				}
+			}
+			wp_send_json_success( array( 'items' => $missing ) );
+		}
+
+		$post_type = sanitize_key( $raw_type );
 
 		$posts = get_posts(
 			array(
@@ -845,7 +932,6 @@ class GM_Admin {
 			)
 		);
 
-		$missing = array();
 		foreach ( $posts as $p ) {
 			$p_lang = $this->translations->get_object_language( $p->ID, 'post' ) ?: $default_slug;
 			if ( $p_lang !== $default_slug ) {
@@ -856,6 +942,7 @@ class GM_Admin {
 				$missing[] = array(
 					'id'    => $p->ID,
 					'title' => $p->post_title ?: '(No Title #' . $p->ID . ')',
+					'kind'  => 'post',
 				);
 			}
 		}
