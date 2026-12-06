@@ -865,29 +865,79 @@
 		}, { passive: true });
 	}
 
-	// Checkout Delivery Day & Time Picker: reliable selection & visual state sync
+	// Checkout Delivery Day & Time Picker: reliable selection, same-day slot filtering & visual state sync
 	const deliveryPicker = document.getElementById('gk-delivery-picker');
 	if (deliveryPicker) {
+		const todayYmd = deliveryPicker.getAttribute('data-today-ymd') || '';
+		let todaySlots = [];
+		try {
+			const rawSlots = deliveryPicker.getAttribute('data-today-slots');
+			if (rawSlots) {
+				const parsed = JSON.parse(rawSlots);
+				if (Array.isArray(parsed)) {
+					todaySlots = parsed;
+				}
+			}
+		} catch (e) {
+			todaySlots = [];
+		}
+
 		const syncDeliveryPills = () => {
 			deliveryPicker.querySelectorAll('.gk-pill-option').forEach((label) => {
 				const radio = label.querySelector('input[type="radio"]');
-				label.classList.toggle('is-selected', Boolean(radio && radio.checked));
+				label.classList.toggle('is-selected', Boolean(radio && radio.checked && !radio.disabled));
 			});
 		};
 
-		syncDeliveryPills();
+		const syncDeliveryTimeSlots = () => {
+			const selectedDateRadio = deliveryPicker.querySelector('input[name="gayanes_delivery_date"]:checked');
+			const selectedDate = selectedDateRadio ? selectedDateRadio.value : '';
+			const isToday = Boolean(todayYmd && selectedDate === todayYmd);
+
+			const timeRadios = Array.from(deliveryPicker.querySelectorAll('input[name="gayanes_delivery_time"]'));
+			let hasCheckedEnabled = false;
+
+			timeRadios.forEach((radio) => {
+				const option = radio.closest('.gk-pill-option');
+				const allowed = !isToday || todaySlots.includes(radio.value);
+				radio.disabled = !allowed;
+				if (option) {
+					option.hidden = !allowed;
+				}
+				if (!allowed && radio.checked) {
+					radio.checked = false;
+				}
+				if (allowed && radio.checked) {
+					hasCheckedEnabled = true;
+				}
+			});
+
+			if (!hasCheckedEnabled) {
+				const firstAvailable = timeRadios.find((radio) => !radio.disabled);
+				if (firstAvailable) {
+					firstAvailable.checked = true;
+				}
+			}
+
+			syncDeliveryPills();
+		};
+
+		syncDeliveryTimeSlots();
 
 		deliveryPicker.addEventListener('change', (e) => {
-			if (e.target && e.target.matches('input[type="radio"]')) {
+			if (e.target && e.target.matches('input[name="gayanes_delivery_date"]')) {
+				syncDeliveryTimeSlots();
+			} else if (e.target && e.target.matches('input[type="radio"]')) {
 				syncDeliveryPills();
 			}
 		});
 
 		deliveryPicker.addEventListener('click', (e) => {
 			const option = e.target && e.target.closest('.gk-pill-option');
-			if (!option) return;
+			if (!option || option.hidden) return;
 			const radio = option.querySelector('input[type="radio"]');
-			if (radio && !radio.checked) {
+			if (!radio || radio.disabled) return;
+			if (!radio.checked) {
 				radio.checked = true;
 				radio.dispatchEvent(new Event('change', { bubbles: true }));
 			}

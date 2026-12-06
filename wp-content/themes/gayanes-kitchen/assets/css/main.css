@@ -2721,6 +2721,32 @@ form.woocommerce-checkout {
 	outline-offset: 2px;
 }
 
+.gk-delivery-picker__notice {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 11px 14px;
+	border-radius: 16px;
+	background: rgba(48, 75, 57, 0.08);
+	border: 1px solid rgba(48, 75, 57, 0.16);
+	color: var(--gv2-primary);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.gk-delivery-picker__notice-icon {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-top: 2px;
+	color: var(--gv2-primary);
+}
+
+.gk-delivery-picker__notice-text {
+	flex: 1 1 auto;
+}
+
 @media (max-width: 520px) {
 	.gk-pill-grid--dates {
 		display: flex;
