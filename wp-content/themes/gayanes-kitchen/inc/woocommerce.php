@@ -1007,3 +1007,218 @@ add_action(
 	},
 	35
 );
+
+/**
+ * Translate WooCommerce payment gateway titles cleanly across HY, RU, and EN.
+ */
+add_filter(
+	'woocommerce_gateway_title',
+	static function ( string $title, string $gateway_id ): string {
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			return $title;
+		}
+
+		$lang       = function_exists( 'gv2_current_lang' ) ? gv2_current_lang() : 'hy';
+		$id_lower   = strtolower( $gateway_id );
+		$normalized = strtolower( trim( wp_strip_all_tags( $title ) ) );
+
+		$map = array(
+			'card' => array(
+				'hy' => 'Բանկային քարտով',
+				'ru' => 'Банковской картой',
+				'en' => 'Bank Card',
+			),
+			'cod' => array(
+				'hy' => 'Կանխիկ վճարում առաքման պահին',
+				'ru' => 'Оплата наличными при доставке',
+				'en' => 'Cash on delivery',
+			),
+			'idram' => array(
+				'hy' => 'Վճարել Իդրամով',
+				'ru' => 'Оплата через Idram',
+				'en' => 'Pay with Idram',
+			),
+			'bacs' => array(
+				'hy' => 'Ուղիղ բանկային փոխանցում',
+				'ru' => 'Прямой банковский перевод',
+				'en' => 'Direct bank transfer',
+			),
+		);
+
+		if ( str_contains( $id_lower, 'ameria' ) || 'card' === $normalized ) {
+			return $map['card'][ $lang ] ?? $title;
+		}
+		if ( 'cod' === $id_lower || 'cash on delivery' === $normalized ) {
+			return $map['cod'][ $lang ] ?? $title;
+		}
+		if ( str_contains( $id_lower, 'idram' ) || str_contains( $normalized, 'idram' ) ) {
+			return $map['idram'][ $lang ] ?? $title;
+		}
+		if ( 'bacs' === $id_lower || 'direct bank transfer' === $normalized ) {
+			return $map['bacs'][ $lang ] ?? $title;
+		}
+
+		return $title;
+	},
+	50,
+	2
+);
+
+/**
+ * Render uniform, always-visible payment method icons in checkout labels.
+ */
+add_filter(
+	'woocommerce_gateway_icon',
+	static function ( string $icon, string $gateway_id ): string {
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			return $icon;
+		}
+
+		$id_lower  = strtolower( $gateway_id );
+		$base_uri  = GV2_URI . '/assets/images/';
+		$make_icon = static function ( string $rel_path, string $alt ) use ( $base_uri ): string {
+			return sprintf(
+				'<img class="gv2-pay-icon" src="%s" alt="%s" height="20" loading="eager" decoding="async" />',
+				esc_url( $base_uri . $rel_path ),
+				esc_attr( $alt )
+			);
+		};
+
+		if ( str_contains( $id_lower, 'ameria' ) || str_contains( $id_lower, 'card' ) ) {
+			return '<span class="gv2-pay-icons">'
+				. $make_icon( 'payment/visa.svg', 'Visa' )
+				. $make_icon( 'payment/mastercard.svg', 'Mastercard' )
+				. $make_icon( 'payment/arca.svg', 'ArCa' )
+				. $make_icon( 'payment/apple-pay.svg', 'Apple Pay' )
+				. $make_icon( 'payment/google-pay.svg', 'Google Pay' )
+				. '</span>';
+		}
+
+		if ( 'cod' === $id_lower ) {
+			return '<span class="gv2-pay-icons">'
+				. $make_icon( 'payment/cash.svg', 'Cash' )
+				. '</span>';
+		}
+
+		if ( str_contains( $id_lower, 'idram' ) ) {
+			if ( str_contains( $icon, '<img' ) ) {
+				return '<span class="gv2-pay-icons">' . $icon . '</span>';
+			}
+			return '<span class="gv2-pay-icons">' . $make_icon( 'partners/idram.png.webp', 'Idram' ) . '</span>';
+		}
+
+		if ( str_contains( $id_lower, 'fastshift' ) ) {
+			if ( str_contains( $icon, '<img' ) ) {
+				return '<span class="gv2-pay-icons">' . $icon . '</span>';
+			}
+			return '<span class="gv2-pay-icons">' . $make_icon( 'partners/fastshift.png.webp', 'Fastshift' ) . '</span>';
+		}
+
+		if ( str_contains( $id_lower, 'telcell' ) ) {
+			if ( str_contains( $icon, '<img' ) ) {
+				return '<span class="gv2-pay-icons">' . $icon . '</span>';
+			}
+			return '<span class="gv2-pay-icons">' . $make_icon( 'partners/telcell-wallet.png.webp', 'Telcell Wallet' ) . '</span>';
+		}
+
+		if ( '' !== trim( $icon ) ) {
+			return '<span class="gv2-pay-icons">' . $icon . '</span>';
+		}
+
+		return $icon;
+	},
+	50,
+	2
+);
+
+/**
+ * Translate WooCommerce payment gateway titles across HY / RU / EN.
+ */
+add_filter(
+	'woocommerce_gateway_title',
+	static function ( string $title, string $gateway_id ): string {
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			return $title;
+		}
+
+		$id_lower    = strtolower( $gateway_id );
+		$title_lower = strtolower( trim( wp_strip_all_tags( $title ) ) );
+
+		if ( 'cod' === $id_lower ) {
+			return gv2_t( 'Cash on delivery' );
+		}
+		if ( 'bacs' === $id_lower ) {
+			return gv2_t( 'Direct bank transfer' );
+		}
+		if ( str_contains( $id_lower, 'ameria' ) || 'card' === $title_lower ) {
+			return gv2_t( 'Bank Card' );
+		}
+		if ( str_contains( $id_lower, 'idram' ) ) {
+			return gv2_t( 'Pay with Idram' );
+		}
+		if ( str_contains( $id_lower, 'fastshift' ) ) {
+			return gv2_t( 'Pay with Fastshift' );
+		}
+		if ( str_contains( $id_lower, 'telcell' ) ) {
+			return gv2_t( 'Pay with Telcell' );
+		}
+
+		return $title;
+	},
+	20,
+	2
+);
+
+/**
+ * Render uniform 20px payment method icons (visible even when gateway is inactive).
+ */
+add_filter(
+	'woocommerce_gateway_icon',
+	static function ( string $icon, string $gateway_id ): string {
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			return $icon;
+		}
+
+		$id_lower = strtolower( $gateway_id );
+
+		// Bank Card (Ameriabank vPOS): Visa, Mastercard, ArCa, Apple Pay, Google Pay.
+		if ( str_contains( $id_lower, 'ameria' ) || str_contains( $id_lower, 'card' ) ) {
+			$visa = '<svg class="gv2-pay-icon" height="20" viewBox="0 0 48 30" fill="none" aria-label="Visa"><rect width="48" height="30" rx="5" fill="#fff" stroke="#E2E5E1"/><path d="M19.9 20.5h-3l1.9-11h3l-1.9 11zm12.4-10.7c-.6-.2-1.5-.5-2.7-.5-3 0-5.1 1.5-5.1 3.7 0 1.6 1.5 2.5 2.6 3.1 1.2.6 1.6.9 1.6 1.4 0 .8-.9 1.1-1.8 1.1-1.2 0-1.9-.2-2.9-.6l-.4-.2-.4 2.5c.7.3 2 .6 3.4.6 3.2 0 5.3-1.5 5.3-3.8 0-1.3-.8-2.2-2.5-3-1-.5-1.7-.9-1.7-1.4 0-.5.5-1 1.7-1 1 0 1.7.2 2.2.4l.3.1.4-2.4zm7.7-.3h-2.3c-.7 0-1.3.2-1.6.9l-4.5 10.1h3.2l.6-1.7h3.9l.4 1.7h2.8l-2.5-11zm-3.7 7.1l1.2-3.2c0 .1.4 1.2.5 1.6l.3 1.6h-2zM14.7 9.5l-2.9 7.5-.3-1.5c-.5-1.8-2.2-3.7-4.1-4.7l2.7 9.7h3.2l4.8-11h-3.4z" fill="#1A1F71"/><path d="M9.1 9.5H4.2l-.1.2c3.8.9 6.3 3.2 7.3 5.9l-1-5.1c-.2-.7-.7-1-1.3-1z" fill="#F7B600"/></svg>';
+			$mc   = '<svg class="gv2-pay-icon" height="20" viewBox="0 0 48 30" fill="none" aria-label="Mastercard"><rect width="48" height="30" rx="5" fill="#fff" stroke="#E2E5E1"/><circle cx="19.5" cy="15" r="7.5" fill="#EB001B"/><circle cx="28.5" cy="15" r="7.5" fill="#F79E1B"/><path d="M24 9.1a7.5 7.5 0 0 0 0 11.8 7.5 7.5 0 0 0 0-11.8z" fill="#FF5F00"/></svg>';
+			$arca = '<svg class="gv2-pay-icon" height="20" viewBox="0 0 54 30" fill="none" aria-label="ArCa"><rect width="54" height="30" rx="5" fill="#fff" stroke="#E2E5E1"/><text x="7" y="20" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="800" fill="#1A65B8">ar</text><text x="23" y="20" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="800" fill="#63B32E">ca</text></svg>';
+			$apay = '<svg class="gv2-pay-icon" height="20" viewBox="0 0 56 30" fill="none" aria-label="Apple Pay"><rect width="56" height="30" rx="5" fill="#111"/><path d="M16.2 12.1c.5-.6.8-1.4.7-2.2-.7 0-1.6.5-2.1 1.1-.4.5-.8 1.3-.7 2.1.8.1 1.6-.4 2.1-1zm.7 1.2c-1.2-.1-2.2.7-2.8.7-.6 0-1.5-.6-2.4-.6-1.2 0-2.4.7-3 1.8-1.3 2.2-.3 5.5.9 7.3.6.9 1.3 1.9 2.3 1.8.9 0 1.3-.6 2.4-.6 1.1 0 1.4.6 2.4.6 1 0 1.6-.9 2.2-1.8.7-1 1-2 1-2-.1 0-1.9-.7-1.9-2.8 0-1.7 1.4-2.6 1.5-2.7-.8-1.2-2.1-1.6-2.6-1.7z" fill="#fff"/><text x="24" y="19.5" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="600" fill="#fff">Pay</text></svg>';
+			$gpay = '<svg class="gv2-pay-icon" height="20" viewBox="0 0 56 30" fill="none" aria-label="Google Pay"><rect width="56" height="30" rx="5" fill="#fff" stroke="#E2E5E1"/><path d="M22.2 15.2c0-.4 0-.8-.1-1.2h-5.6v2.2h3.2c-.1.7-.5 1.4-1.2 1.8v1.5h1.9c1.1-1 1.8-2.5 1.8-4.3z" fill="#4285F4"/><path d="M16.5 21c1.6 0 2.9-.5 3.9-1.4l-1.9-1.5c-.5.4-1.2.6-2 .6-1.5 0-2.8-1-3.3-2.4h-2v1.5c1 2 3.1 3.2 5.3 3.2z" fill="#34A853"/><path d="M13.2 16.3c-.2-.7-.2-1.5 0-2.2v-1.5h-2c-.8 1.7-.8 3.6 0 5.2l2-1.5z" fill="#FBBC05"/><path d="M16.5 11.3c.8 0 1.6.3 2.2.9l1.7-1.7C19.4 9.5 18 9 16.5 9c-2.2 0-4.3 1.2-5.3 3.2l2 1.5c.5-1.4 1.8-2.4 3.3-2.4z" fill="#EA4335"/><text x="25.5" y="19.5" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="600" fill="#3C4043">Pay</text></svg>';
+
+			return '<span class="gv2-pay-icons">' . $visa . $mc . $arca . $apay . $gpay . '</span>';
+		}
+
+		// Cash on delivery.
+		if ( 'cod' === $id_lower ) {
+			$cash = '<svg class="gv2-pay-icon" height="20" viewBox="0 0 34 24" fill="none" aria-label="Cash"><rect x="1" y="2" width="32" height="20" rx="4" fill="#EAF2EC" stroke="#304B39" stroke-width="1.6"/><circle cx="17" cy="12" r="4" fill="#304B39"/><path d="M6 7h2m18 0h2M6 17h2m18 0h2" stroke="#304B39" stroke-width="1.6" stroke-linecap="round"/></svg>';
+			return '<span class="gv2-pay-icons">' . $cash . '</span>';
+		}
+
+		// Idram / Fastshift / Telcell: normalize existing icon or fall back to theme partner logo.
+		if ( '' === trim( $icon ) ) {
+			$img_map = array(
+				'idram'     => 'partners/idram.png',
+				'fastshift' => 'partners/fastshift.png',
+				'telcell'   => 'partners/telcell-wallet.png',
+			);
+			foreach ( $img_map as $needle => $rel_path ) {
+				if ( str_contains( $id_lower, $needle ) && file_exists( GV2_DIR . '/assets/images/' . $rel_path ) ) {
+					$icon = '<img class="gv2-pay-icon" src="' . esc_url( GV2_URI . '/assets/images/' . $rel_path ) . '" alt="' . esc_attr( ucfirst( $needle ) ) . '" height="20" />';
+					break;
+				}
+			}
+		}
+
+		if ( '' !== trim( $icon ) ) {
+			return '<span class="gv2-pay-icons">' . $icon . '</span>';
+		}
+
+		return $icon;
+	},
+	20,
+	2
+);

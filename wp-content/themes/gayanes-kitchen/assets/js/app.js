@@ -945,6 +945,39 @@
 		});
 	}
 
+	// Checkout Payment Methods: make entire payment method row clickable
+	document.addEventListener('click', (e) => {
+		const row = e.target && e.target.closest('.woocommerce-checkout #payment ul.payment_methods li.wc_payment_method');
+		if (!row) return;
+		if (e.target.closest('.payment_box') || e.target.closest('a, button, input, select, textarea, label')) {
+			return;
+		}
+		const radio = row.querySelector('input[type="radio"][name="payment_method"]');
+		if (radio && !radio.disabled && !radio.checked) {
+			radio.checked = true;
+			if (window.jQuery) {
+				window.jQuery(radio).trigger('click').trigger('change');
+			} else {
+				radio.dispatchEvent(new Event('change', { bubbles: true }));
+			}
+		}
+	});
+
+	// Checkout Payment Methods: clicking anywhere on a payment row selects it
+	document.body.addEventListener('click', (e) => {
+		const row = e.target && e.target.closest('.woocommerce-checkout #payment ul.payment_methods li.wc_payment_method');
+		if (!row) return;
+		if (e.target.closest('.payment_box, a, button, input, select, textarea, label')) return;
+		const radio = row.querySelector('input[type="radio"][name="payment_method"]');
+		if (radio && !radio.checked) {
+			radio.checked = true;
+			radio.dispatchEvent(new Event('change', { bubbles: true }));
+			if (window.jQuery) {
+				window.jQuery(radio).trigger('click').trigger('change');
+			}
+		}
+	});
+
 	// iOS 27 Auth Card: Segmented Control + Password Visibility Toggle
 	const authCard = document.querySelector('.gv2-auth-card');
 	if (authCard) {
