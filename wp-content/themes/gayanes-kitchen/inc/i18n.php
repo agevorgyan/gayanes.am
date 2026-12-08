@@ -895,6 +895,26 @@ function gv2_translations_map(): array {
 			'hy' => 'Ուղիղ բանկային փոխանցում',
 			'ru' => 'Прямой банковский перевод',
 		),
+		'Delivery' => array(
+			'hy' => 'Առաքում',
+			'ru' => 'Доставка',
+		),
+		'Free' => array(
+			'hy' => 'Անվճար',
+			'ru' => 'Бесплатно',
+		),
+		'Pay securely with your bank card (ArCa, Visa, Mastercard, Apple Pay, Google Pay). Please note that payment will be processed in Armenian Dram (AMD).' => array(
+			'hy' => 'Վճարումն իրականացրեք Ձեր բանկային քարտով (ArCa, Visa, Mastercard, Apple Pay, Google Pay)։ Խնդրում ենք նկատի ունենալ՝ վճարումն իրականացվելու է հայկական դրամով։',
+			'ru' => 'Оплатите банковской картой (ArCa, Visa, Mastercard, Apple Pay, Google Pay). Обратите внимание, что оплата производится в армянских драмах (AMD).',
+		),
+		'Pay with cash upon delivery.' => array(
+			'hy' => 'Վճարեք կանխիկ՝ առաքման պահին։',
+			'ru' => 'Оплата наличными при получении заказа.',
+		),
+		'Pay quickly and securely via Idram.' => array(
+			'hy' => 'Վճարեք արագ և ապահով Իդրամ համակարգով։',
+			'ru' => 'Быстрая и безопасная оплата через Idram.',
+		),
 	);
 }
 

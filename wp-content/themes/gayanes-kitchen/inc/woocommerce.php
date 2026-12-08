@@ -1222,3 +1222,73 @@ add_filter(
 	20,
 	2
 );
+
+/**
+ * Translate WooCommerce shipping package label ("Առաքանի" -> "Առաքում" / "Доставка" / "Delivery").
+ */
+add_filter(
+	'woocommerce_shipping_package_name',
+	static function ( string $package_name ): string {
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			return $package_name;
+		}
+		return gv2_t( 'Delivery' );
+	},
+	20
+);
+
+/**
+ * Show only the shipping cost on Checkout without the redundant "Delivery:" prefix.
+ *
+ * @param string           $label  Full shipping method label HTML.
+ * @param WC_Shipping_Rate $method Shipping rate object.
+ */
+add_filter(
+	'woocommerce_cart_shipping_method_full_label',
+	static function ( string $label, $method ): string {
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			return $label;
+		}
+		if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
+			return $label;
+		}
+		if ( $method instanceof WC_Shipping_Rate ) {
+			$cost = (float) $method->get_cost();
+			if ( $cost <= 0.0 || 'free_shipping' === $method->get_method_id() ) {
+				return esc_html( gv2_t( 'Free' ) );
+			}
+			$tax = array_sum( array_map( 'floatval', $method->get_taxes() ) );
+			return wc_price( $cost + $tax );
+		}
+		return $label;
+	},
+	20,
+	2
+);
+
+/**
+ * Translate payment gateway descriptions across HY / RU / EN.
+ */
+add_filter(
+	'woocommerce_gateway_description',
+	static function ( string $description, string $gateway_id ): string {
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			return $description;
+		}
+		$id_lower = strtolower( $gateway_id );
+
+		if ( str_contains( $id_lower, 'ameria' ) || str_contains( $id_lower, 'card' ) ) {
+			return gv2_t( 'Pay securely with your bank card (ArCa, Visa, Mastercard, Apple Pay, Google Pay). Please note that payment will be processed in Armenian Dram (AMD).' );
+		}
+		if ( 'cod' === $id_lower ) {
+			return gv2_t( 'Pay with cash upon delivery.' );
+		}
+		if ( str_contains( $id_lower, 'idram' ) ) {
+			return gv2_t( 'Pay quickly and securely via Idram.' );
+		}
+
+		return $description;
+	},
+	20,
+	2
+);

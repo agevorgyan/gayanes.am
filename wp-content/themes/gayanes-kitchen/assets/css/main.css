@@ -7609,6 +7609,14 @@ form.woocommerce-checkout {
 	cursor: default;
 }
 
+.woocommerce-checkout-review-order-table tr.cart-subtotal {
+	display: none !important;
+}
+
+.woocommerce-checkout #payment ul.payment_methods li.wc_payment_method[class*="ameria"] .payment_box img {
+	display: none !important;
+}
+
 .woocommerce-order {
 	background: var(--gv2-glass-strong);
 	backdrop-filter: blur(22px);
