@@ -62,8 +62,20 @@ class Checkout_Delivery {
 			'delivery_notice_en' => 'Same-day delivery is available at least 6 hours after placing your order.',
 		);
 
-		$saved = get_option( self::OPTION_KEY, array() );
-		return wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
+		$saved  = get_option( self::OPTION_KEY, array() );
+		$parsed = wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
+
+		$parsed['enabled_days'] = array_values(
+			array_filter(
+				array_map( 'strval', (array) $parsed['enabled_days'] ),
+				static fn( string $d ): bool => '' !== $d
+			)
+		);
+		if ( empty( $parsed['enabled_days'] ) ) {
+			$parsed['enabled_days'] = $defaults['enabled_days'];
+		}
+
+		return $parsed;
 	}
 
 	/**
@@ -479,10 +491,15 @@ class Checkout_Delivery {
 	 */
 	public static function sanitize_settings( $input ): array {
 		$input = is_array( $input ) ? $input : array();
+		$enabled_days = isset( $input['enabled_days'] ) && is_array( $input['enabled_days'] )
+			? array_values( array_map( 'sanitize_text_field', $input['enabled_days'] ) )
+			: array();
+		if ( empty( $enabled_days ) ) {
+			$enabled_days = array( '1', '2', '3', '4', '5', '6', '0' );
+		}
+
 		return array(
-			'enabled_days'       => isset( $input['enabled_days'] ) && is_array( $input['enabled_days'] )
-				? array_values( array_map( 'sanitize_text_field', $input['enabled_days'] ) )
-				: array(),
+			'enabled_days'       => $enabled_days,
 			'days_ahead'         => isset( $input['days_ahead'] ) ? max( 1, min( 30, (int) $input['days_ahead'] ) ) : 7,
 			'cutoff_hour'        => isset( $input['cutoff_hour'] ) ? max( 0, min( 23, (int) $input['cutoff_hour'] ) ) : 18,
 			'min_lead_hours'     => isset( $input['min_lead_hours'] ) ? max( 0, min( 23, (int) $input['min_lead_hours'] ) ) : 6,
