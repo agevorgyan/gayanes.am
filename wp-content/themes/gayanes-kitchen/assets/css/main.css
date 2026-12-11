@@ -8858,13 +8858,13 @@ form.woocommerce-checkout {
 		overflow-x: clip;
 	}
 
-	.gv2-corp-hero__grid > *,
-	.gv2-corp-apply-grid > *,
-	.gv2-b2b-custom > *,
-	.gv2-b2b-terms > *,
-	.gv2-b2b-grid-3 > *,
-	.gv2-b2b-products-grid > *,
-	.gv2-corp-steps > * {
+	.gv2-corp-hero__grid>*,
+	.gv2-corp-apply-grid>*,
+	.gv2-b2b-custom>*,
+	.gv2-b2b-terms>*,
+	.gv2-b2b-grid-3>*,
+	.gv2-b2b-products-grid>*,
+	.gv2-corp-steps>* {
 		min-width: 0;
 	}
 
@@ -9309,7 +9309,7 @@ form.woocommerce-checkout {
 }
 
 .gv2-ny-banner-wrap {
-	padding: 16px 0 8px;
+	padding: 16px 18px;
 }
 
 .gv2-ny-banner {
